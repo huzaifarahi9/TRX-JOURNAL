@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRX JOURNAL | Professional Trading Dashboard</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- External CSS File Link -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-chart-simple" style="color:var(--accent-orange)"></i>
+            <span>TRX <span>JOURNAL</span></span>
+        </div>
+        
+        <ul class="nav-links">
+            <li class="nav-item active" onclick="showSection('dashboard')">
+                <i class="fa-solid fa-table-columns"></i> <span>Dashboard</span>
+            </li>
+            <li class="nav-item" onclick="showSection('log-trade')">
+                <i class="fa-solid fa-pen-to-square"></i> <span>Log Trade</span>
+            </li>
+            <li class="nav-item" onclick="showSection('history')">
+                <i class="fa-solid fa-list"></i> <span>History</span>
+            </li>
+            <li class="nav-item" onclick="showSection('analytics')">
+                <i class="fa-solid fa-chart-pie"></i> <span>Analytics</span>
+            </li>
+            <li class="nav-item" onclick="showSection('rules')">
+                <i class="fa-solid fa-shield-halved"></i> <span>Core Rules</span>
+            </li>
+        </ul>
+
+        <div class="validation-widget">
+            <div class="val-header">
+                <span>Validation Progress</span>
+                <span id="val-count">0/10</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="val-progress"></div>
+            </div>
+            <div class="val-status" id="val-text">In Progress...</div>
+            <div class="val-badge" id="val-badge">Strategy Validated ✅</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header>
+            <h1>Dashboard</h1>
+            <div class="strategy-tag">TRX Reversal Strategy</div>
+        </header>
+
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard" class="section active">
+            <div class="grid-4">
+                <div class="card stat-card">
+                    <span class="stat-label">Total Trades</span>
+                    <span class="stat-value" id="d-total">0</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="stat-label">Win Rate</span>
+                    <span class="stat-value" id="d-winrate" style="color:var(--success)">0%</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="stat-label">Total RR</span>
+                    <span class="stat-value" id="d-totalrr">0R</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="stat-label">Current Streak</span>
+                    <span class="stat-value" id="d-streak">-</span>
+                </div>
+            </div>
+
+            <div class="grid-4">
+                <div class="card stat-card">
+                    <span class="stat-label">Best Grade</span>
+                    <span class="stat-value grade-a-plus" id="d-bestgrade">-</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="stat-label">Average RR</span>
+                    <span class="stat-value" id="d-avgrr">0R</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="stat-label">Best Pair</span>
+                    <span class="stat-value" id="d-bestpair" style="color:var(--accent-blue)">-</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="stat-label">Common Mistake</span>
+                    <span class="stat-value" id="d-mistake" style="font-size:1.2rem; color:var(--danger)">-</span>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3 style="margin-bottom:15px; font-size:1rem; color:var(--text-muted)">Recent Performance (Last 10)</h3>
+                <div class="chart-container">
+                    <canvas id="dashChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOG TRADE SECTION -->
+        <section id="log-trade" class="section">
+            <div class="card">
+                <h2 style="margin-bottom:20px">Log New Trade</h2>
+                <form id="tradeForm">
+                    <div class="form-grid">
+                        <div><label>Date</label><input type="date" id="t-date" required></div>
+                        <div><label>Pair</label><input type="text" id="t-pair" placeholder="e.g. XAUUSD" required></div>
+                        <div><label>Trade Number</label><input type="number" id="t-num" placeholder="#1"></div>
+                        <div><label>Direction</label>
+                            <select id="t-dir"><option value="Buy">Buy</option><option value="Sell">Sell</option></select>
+                        </div>
+                    </div>
+
+                    <label style="margin-bottom:10px; color:var(--accent-orange)">TRX Strategy Checklist</label>
+                    <div class="checklist-group" style="margin-bottom:20px">
+                        <label class="check-item"><input type="checkbox" id="cl-trend"> Wait For Trend</label>
+                        <label class="check-item"><input type="checkbox" id="cl-waves"> Last 3 Waves Break Hui?</label>
+                        <label class="check-item"><input type="checkbox" id="cl-highlow"> New High / Low Bana?</label>
+                        <label class="check-item"><input type="checkbox" id="cl-retrace"> Market Ne 3 Waves Me Retrace Kiya?</label>
+                        <label class="check-item"><input type="checkbox" id="cl-prevhl"> Previous High / Low Hold Hua?</label>
+                        <label class="check-item"><input type="checkbox" id="cl-fail"> Retracement Fail Hua?</label>
+                        <label class="check-item"><input type="checkbox" id="cl-trigger"> Entry Trigger Mila?</label>
+                    </div>
+
+                    <div class="form-grid">
+                        <div><label>Entry Price</label><input type="number" step="0.00001" id="t-entry"></div>
+                        <div><label>Stop Loss</label><input type="number" step="0.00001" id="t-sl"></div>
+                        <div><label>Take Profit</label><input type="number" step="0.00001" id="t-tp"></div>
+                        <div><label>RR Achieved</label><input type="number" step="0.1" id="t-rr" placeholder="e.g. 2.5"></div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div><label>Result</label>
+                            <select id="t-result"><option value="Win">Win</option><option value="Loss">Loss</option><option value="BE">Break Even</option></select>
+                        </div>
+                        <div><label>Setup Quality</label>
+                            <select id="t-grade"><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="F">F</option></select>
+                        </div>
+                        <div><label>Emotion</label>
+                            <select id="t-emo"><option value="Calm">Calm</option><option value="Confident">Confident</option><option value="Fear">Fear</option><option value="FOMO">FOMO</option><option value="Frustrated">Frustrated</option></select>
+                        </div>
+                        <div><label>Mistake Made</label><input type="text" id="t-mistake" placeholder="None if clean"></div>
+                    </div>
+
+                    <div class="full-width" style="margin-bottom:20px">
+                        <label>Learning / Notes</label>
+                        <textarea id="t-learning" rows="2"></textarea>
+                    </div>
+                    
+                    <!-- SCREENSHOT UPLOAD SYSTEM -->
+                    <div class="full-width" style="margin-bottom:20px">
+                        <label>Trade Screenshot</label>
+                        <div class="upload-container" id="uploadContainer" onclick="document.getElementById('screenshotInput').click()">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-text">Click or drag screenshot here</div>
+                            <div class="upload-hint">Supports: JPG, JPEG, PNG, WEBP (Max 2MB)</div>
+                            <input type="file" id="screenshotInput" accept="image/jpeg,image/jpg,image/png,image/webp" onchange="handleFileSelect(event)">
+                        </div>
+                        
+                        <!-- Preview Container -->
+                        <div class="preview-container" id="previewContainer">
+                            <img id="previewImage" class="preview-image" src="" alt="Screenshot Preview">
+                            <div class="preview-actions">
+                                <button type="button" class="preview-btn replace" onclick="replaceScreenshot()">
+                                    <i class="fa-solid fa-rotate"></i> Replace
+                                </button>
+                                <button type="button" class="preview-btn" onclick="deleteScreenshot()">
+                                    <i class="fa-solid fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                        <input type="hidden" id="screenshotBase64">
+                    </div>
+
+                    <button type="submit" class="btn-primary">Save Trade Log</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- HISTORY SECTION -->
+        <section id="history" class="section">
+            <div class="card" style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="searchInput" placeholder="Search pair or notes..." style="width:200px" onkeyup="renderHistory()">
+                <select id="filterPair" onchange="renderHistory()" style="width:150px"><option value="all">All Pairs</option></select>
+                <select id="filterResult" onchange="renderHistory()" style="width:150px"><option value="all">All Results</option><option value="Win">Wins</option><option value="Loss">Losses</option><option value="BE">BE</option></select>
+                <select id="filterGrade" onchange="renderHistory()" style="width:150px"><option value="all">All Grades</option><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="F">F</option></select>
+            </div>
+
+            <div class="card table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Pair</th>
+                            <th>Dir</th>
+                            <th>Grade</th>
+                            <th>RR</th>
+                            <th>Result</th>
+                            <th>Screenshot</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ANALYTICS SECTION -->
+        <section id="analytics" class="section">
+            <div class="analytics-grid">
+                <div class="card"><h3 style="margin-bottom:15px">Win/Loss Distribution</h3><div class="chart-container"><canvas id="wlChart"></canvas></div></div>
+                <div class="card"><h3 style="margin-bottom:15px">Cumulative RR Growth</h3><div class="chart-container"><canvas id="growthChart"></canvas></div></div>
+            </div>
+            <div class="analytics-grid">
+                <div class="card"><h3 style="margin-bottom:15px">Performance by Pair</h3><div class="chart-container"><canvas id="pairChart"></canvas></div></div>
+                <div class="card"><h3 style="margin-bottom:15px">Emotion vs Result</h3><div class="chart-container"><canvas id="emoChart"></canvas></div></div>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom:15px">Monthly Performance</h3>
+                <div class="chart-container"><canvas id="monthChart"></canvas></div>
+            </div>
+        </section>
+
+        <!-- RULES SECTION -->
+        <section id="rules" class="section">
+            <div class="card" style="max-width:600px">
+                <h2 style="margin-bottom:20px; color:var(--accent-orange)">Core TRX Rules</h2>
+                <ul class="rules-list" style="list-style:none">
+                    <li><i class="fa-solid fa-check"></i> Wait For Trend</li>
+                    <li><i class="fa-solid fa-check"></i> Last 3 Waves Must Break</li>
+                    <li><i class="fa-solid fa-check"></i> New High / Low Required</li>
+                    <li><i class="fa-solid fa-check"></i> Retracement Must Form 3 Waves</li>
+                    <li><i class="fa-solid fa-check"></i> Previous High / Low Must Hold</li>
+                    <li><i class="fa-solid fa-check"></i> Entry Only After Trigger Break</li>
+                    <li><i class="fa-solid fa-check"></i> One Clean Setup Per Session</li>
+                    <li><i class="fa-solid fa-check"></i> Process > Money</li>
+                    <li><i class="fa-solid fa-ban" style="color:var(--danger)"></i> No FOMO Entries</li>
+                    <li><i class="fa-solid fa-ban" style="color:var(--danger)"></i> No Random Trades</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TRADE DETAILS MODAL -->
+    <div id="tradeModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle" style="margin-bottom:20px">Trade Details</h2>
+            <div id="modalBody"></div>
+            <div class="modal-screenshot" id="modalScreenshot" style="display:none">
+                <h3 style="margin-bottom:10px; color:var(--text-muted)">Trade Screenshot</h3>
+                <img id="modalScreenshotImg" src="" alt="Trade Screenshot">
+            </div>
+        </div>
+    </div>
+
+    <!-- External JS File Link -->
+    <script src="script.js"></script>
+</body>
+</html>
